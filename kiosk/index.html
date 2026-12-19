@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f2a1f">
+<title>Cliff-In Consent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --color-ink: oklch(0.23 0.03 158);
+    --color-ink-muted: oklch(0.45 0.03 158);
+    --color-ember: oklch(0.67 0.15 47);
+    --color-ember-2: oklch(0.55 0.15 47);
+    --color-ember-3: oklch(0.50 0.15 47);
+    --color-page: oklch(0.955 0.012 88);
+    --color-card: oklch(0.99 0.006 88);
+    --color-border: oklch(0.88 0.02 158);
+    --color-surface-2: oklch(0.95 0.015 158);
+    --radius-card: 22px;
+    --radius-input: 12px;
+    --radius-pill: 40px;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    font-family: "DM Sans", system-ui, sans-serif;
+    background: var(--color-page);
+    color: var(--color-ink);
+    min-height: 100dvh;
+    display: flex;
+    justify-content: center;
+    padding: 2rem 1rem;
+    line-height: 1.5;
+  }
+  main { width: 100%; max-width: 460px; }
+  .logo {
+    display: block;
+    margin: 0 auto 1.25rem;
+    width: 107px;
+    height: 107px;
+  }
+
+  /* step indicator */
+  .steps {
+    list-style: none;
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    counter-reset: step;
+  }
+  .steps li {
+    flex: 1;
+    text-align: center;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--color-ink-muted);
+    padding-top: 2rem;
+    position: relative;
+    counter-increment: step;
+  }
+  .steps li::before {
+    content: counter(step);
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--color-surface-2);
+    border: 1px solid var(--color-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+  }
+  .steps li.active { color: var(--color-ink); }
+  .steps li.active::before {
+    background: var(--color-ember-2);
+    border-color: var(--color-ember-2);
+    color: #fff;
+  }
+  .steps li.done::before {
+    background: var(--color-ember);
+    border-color: var(--color-ember);
+    color: #fff;
+  }
+
+  .card {
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    padding: 2rem;
+    box-shadow: 0 10px 30px oklch(0.23 0.03 158 / 0.08);
+  }
+  h1 {
+    font-family: "Outfit", sans-serif;
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+  }
+  h2 {
+    font-family: "Outfit", sans-serif;
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin: 1.75rem 0 0.25rem;
+  }
+  h2:first-of-type { margin-top: 0; }
+  .section-sub { color: var(--color-ink-muted); font-size: 0.9rem; margin-bottom: 0.5rem; }
+  .fine-print { color: var(--color-ink-muted); font-size: 0.85rem; margin-top: 0.75rem; }
+  .consent-text h3 {
+    font-family: "Outfit", sans-serif;
+    font-size: 1.05rem;
+    margin: 1rem 0 0.5rem;
+  }
+  .consent-text h3:first-child { margin-top: 0; }
+  .consent-text h4 {
+    font-family: "Outfit", sans-serif;
+    font-size: 0.95rem;
+    margin: 0.9rem 0 0.35rem;
+  }
+  .consent-text p { margin-bottom: 0.5rem; }
+  label {
+    display: block;
+    margin: 1rem 0 0.35rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  input, select {
+    width: 100%;
+    min-height: 52px;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-input);
+    font: inherit;
+    color: var(--color-ink);
+    background: #fff;
+    transition: border-color 150ms ease-out;
+  }
+  input:focus-visible, select:focus-visible, button:focus-visible {
+    outline: 2px solid var(--color-ember);
+    outline-offset: 2px;
+  }
+  input:focus, select:focus { border-color: var(--color-ember); }
+  button {
+    width: 100%;
+    min-height: 54px;
+    margin-top: 1rem;
+    border: 0;
+    border-radius: var(--radius-pill);
+    font: inherit;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: transform 120ms ease-out, opacity 150ms ease-out;
+  }
+  button:active { transform: scale(0.98); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+  .primary {
+    background: linear-gradient(135deg, var(--color-ember-2), var(--color-ember-3));
+    color: #fff;
+  }
+  .secondary { background: oklch(0.92 0.02 158); color: var(--color-ink); }
+
+  .switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 1rem;
+    padding: 0.85rem 1rem;
+    background: var(--color-surface-2);
+    border-radius: var(--radius-input);
+    cursor: pointer;
+  }
+  .switch-row span { font-weight: 600; }
+  .switch-row input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .switch {
+    flex: none;
+    width: 52px;
+    height: 30px;
+    border-radius: var(--radius-pill);
+    background: oklch(0.8 0.02 158);
+    position: relative;
+    transition: background 150ms ease-out;
+  }
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 150ms ease-out;
+  }
+  .switch-row input:checked + .switch { background: var(--color-ember-2); }
+  .switch-row input:checked + .switch::after { transform: translateX(22px); }
+  .switch-row input:focus-visible + .switch { outline: 2px solid var(--color-ember); outline-offset: 2px; }
+
+  .subform {
+    margin-top: 1rem;
+    padding: 1.25rem;
+    background: var(--color-surface-2);
+    border-radius: var(--radius-input);
+  }
+  .subform fieldset { border: 0; padding: 0; }
+  .subform fieldset + fieldset { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--color-border); }
+  .subform legend {
+    font-family: "Outfit", sans-serif;
+    font-weight: 600;
+    font-size: 1rem;
+    padding: 0;
+    margin-bottom: 0.25rem;
+  }
+  .subform label { margin-top: 0.75rem; }
+
+  video {
+    width: 100%;
+    border-radius: var(--radius-input);
+    margin-top: 1rem;
+    display: none;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    background: var(--color-ink);
+  }
+  .slot {
+    margin-top: 1rem;
+    padding: 1rem;
+    border: 1px dashed var(--color-border);
+    border-radius: var(--radius-input);
+  }
+  .slot.captured { border-style: solid; border-color: var(--color-ember); }
+  .slot-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .slot-name { font-weight: 600; }
+  .slot-status { font-size: 0.85rem; color: var(--color-ink-muted); }
+  .slot.captured .slot-status { color: var(--color-ember-2); }
+  .slot img {
+    width: 100%;
+    border-radius: var(--radius-input);
+    margin-top: 0.75rem;
+    display: none;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+  .slot button { margin-top: 0.75rem; min-height: 48px; }
+
+  /* consent */
+  .consent-text {
+    margin-top: 1rem;
+    max-height: 300px;
+    overflow-y: auto;
+    padding: 1.25rem;
+    background: var(--color-surface-2);
+    border-radius: var(--radius-input);
+    font-size: 0.95rem;
+    color: var(--color-ink);
+  }
+  .agree-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-top: 1rem;
+    padding: 0.85rem 1rem;
+    background: var(--color-surface-2);
+    border-radius: var(--radius-input);
+    cursor: pointer;
+  }
+  .agree-row input {
+    width: 24px;
+    height: 24px;
+    min-height: 0;
+    flex: none;
+    margin-top: 0.1rem;
+    accent-color: var(--color-ember-2);
+  }
+  .agree-row span { font-weight: 600; }
+
+  /* signature */
+  #sigPad {
+    width: 100%;
+    height: 200px;
+    margin-top: 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-input);
+    background: #fff;
+    touch-action: none;
+    display: block;
+  }
+
+  /* final screen */
+  .ticket { text-align: center; }
+  .ticket svg { display: block; margin: 0 auto 1rem; }
+  .ticket p { color: var(--color-ink-muted); margin-top: 0.75rem; }
+  .ticket .show-team {
+    margin-top: 1.25rem;
+    padding: 1.25rem;
+    background: var(--color-surface-2);
+    border-radius: var(--radius-input);
+    text-align: left;
+  }
+  .ticket .show-team p { color: var(--color-ink-muted); margin-top: 0.35rem; }
+  .ticket .show-team strong { font-family: "Outfit", sans-serif; }
+  .ticket-warn {
+    margin-top: 1rem;
+    padding: 0.85rem 1rem;
+    border-radius: var(--radius-input);
+    background: oklch(0.92 0.08 25 / 0.15);
+    color: oklch(0.45 0.15 25);
+    font-weight: 600;
+  }
+  .ticket dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.35rem 1rem;
+    margin-top: 0.75rem;
+    font-size: 0.95rem;
+  }
+  .ticket dt { color: var(--color-ink-muted); }
+  .ticket dd { font-weight: 600; margin: 0; overflow-wrap: anywhere; }
+
+  .nav-row { display: flex; gap: 0.75rem; }
+  .nav-row button { flex: 1; }
+  #status { margin-top: 1rem; min-height: 1.2em; color: var(--color-ink-muted); }
+  #status.error { color: oklch(0.5 0.2 25); }
+  [hidden] { display: none !important; }
+  @media (prefers-reduced-motion: reduce) {
+    button, .switch, .switch::after { transition: none; }
+    button:active { transform: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <img class="logo" src="../assets/Logo/c-a-black-260.webp" srcset="../assets/Logo/c-a-black-180.webp 180w, ../assets/Logo/c-a-black-260.webp 260w, ../assets/Logo/c-a-black-360.webp 360w" sizes="107px" alt="Cliff-Inn Adventures" width="107" height="107" decoding="async">
+
+  <ol class="steps" id="stepper">
+    <li class="active">Details</li>
+    <li>Consent</li>
+    <li>Sign</li>
+    <li>Show team</li>
+  </ol>
+
+  <div class="card">
+    <form id="consent" novalidate>
+      <!-- STEP 1 — details + photos -->
+      <section data-step="1">
+        <h1>Consent</h1>
+        <p class="section-sub">One photo per person — and the pet.</p>
+
+        <h2>Your details</h2>
+        <label for="name">Name</label>
+        <input id="name" name="name" required autocomplete="name">
+
+        <label for="phone">Phone</label>
+        <input id="phone" name="phone" type="tel" required autocomplete="tel" inputmode="tel">
+
+        <label for="age">Age</label>
+        <input id="age" name="age" type="number" min="1" max="120" required inputmode="numeric">
+
+        <label for="gender">Gender</label>
+        <select id="gender" name="gender" required>
+          <option value="">Choose…</option>
+          <option>Male</option>
+          <option>Female</option>
+          <option>Other</option>
+        </select>
+
+        <label for="emergency">Emergency contact</label>
+        <input id="emergency" name="emergency" required>
+
+        <label class="switch-row" for="hasPet">
+          <span>Bringing a pet?</span>
+          <input type="checkbox" id="hasPet" name="hasPet">
+          <span class="switch" aria-hidden="true"></span>
+        </label>
+        <div class="subform" id="petFields" hidden>
+          <label for="petName">Pet name</label>
+          <input id="petName" name="pet_name">
+          <label for="petAge">Pet age (years)</label>
+          <input id="petAge" name="pet_age" type="number" min="0" max="50" inputmode="numeric">
+        </div>
+
+        <label class="switch-row" for="hasKids">
+          <span>Bringing kids?</span>
+          <input type="checkbox" id="hasKids" name="hasKids">
+          <span class="switch" aria-hidden="true"></span>
+        </label>
+        <div class="subform" id="kidFields" hidden>
+          <label for="kidCount">Number of kids</label>
+          <select id="kidCount" name="kidCount"></select>
+          <div id="kidList"></div>
+        </div>
+
+        <h2>Photos</h2>
+        <p class="section-sub">Each person gets an individual photo. Pet photo: pet together with you.</p>
+        <video id="video" autoplay playsinline></video>
+        <button type="button" class="primary" id="captureBtn" hidden>Capture</button>
+        <div id="slots"></div>
+
+        <button type="button" class="primary" id="toStep2">Continue</button>
+      </section>
+
+      <!-- STEP 2 — MPR consent -->
+      <section data-step="2" hidden>
+        <h1>MPR Consent</h1>
+        <p class="section-sub">Please read before signing.</p>
+
+        <div class="consent-text">
+          <h3>Release of Liability &amp; Assumption of Risk</h3>
+          <p><strong>CLIFF INN ADVENTURES — RELEASE OF LIABILITY &amp; ASSUMPTION OF RISK</strong></p>
+          <p>This agreement is executed by the participant in favor of Cliff Inn Adventures for participation in all adventure activities conducted at the park.</p>
+
+          <h4>Medical Fitness Declaration</h4>
+          <p>I confirm that I am physically and mentally fit to participate in adventure activities. I do not suffer from heart problems, epilepsy, high blood pressure, asthma, pregnancy, recent surgery, bone/joint problems, or any medical condition that may increase risk. I am not under the influence of alcohol, drugs, or medication that may impair my judgment.</p>
+
+          <h4>Activities Covered</h4>
+          <p>This waiver applies to all activities including but not limited to zipline/zipcycle, wall climbing, rappelling, kayaking/watersports, trampoline, rifle shooting, rope course, trekking, camping, and all adventure and recreational activities conducted by Cliff Inn Adventures.</p>
+
+          <h4>Assumption of Risk</h4>
+          <p>I understand that adventure activities involve inherent risks including falls, collisions, drowning, equipment malfunction, weather conditions, serious injury, paralysis, permanent disability, and death. I knowingly and voluntarily assume full responsibility for all such risks.</p>
+
+          <h4>Release of Liability</h4>
+          <p>I release, waive, discharge, and hold harmless Cliff Inn Adventures, its owners, directors, staff, instructors, trainers, guides, and representatives from any and all claims, damages, injuries, losses, or death arising out of my participation.</p>
+
+          <h4>Safety &amp; Compliance</h4>
+          <p>I agree to follow all safety instructions and warnings, wear all safety equipment provided, obey staff directions at all times, and accept removal without refund for unsafe behaviour.</p>
+
+          <h4>Indemnification</h4>
+          <p>I agree to indemnify and hold harmless Cliff Inn Adventures against any loss, damage, liability, legal cost, or claim caused by my actions or negligence.</p>
+
+          <h4>Pet Participation</h4>
+          <p>If I am bringing a dog or other pet to any activity, I confirm that I am the owner or legal guardian of that animal and that it is at least six months old, up-to-date on required vaccinations, free of illness and parasites, and socialised and non-aggressive around people and other animals. I understand that pet-inclusive activities such as dog kayaking involve inherent risks to my pet including drowning, exhaustion, panic, heat or cold-related illness, paw or limb injury, bites or scratches from other animals, and death. I knowingly and voluntarily assume full responsibility for all such risks on behalf of myself and my pet. I release, waive, discharge, and hold harmless Cliff Inn Adventures from any and all claims, damages, injuries, losses, or death involving my pet. I agree to keep my pet under my control at all times, to clean up after my pet, to use any required safety equipment, and to obey all staff directions. Staff may refuse or terminate my pet's participation for safety reasons without refund. I agree to indemnify and hold harmless Cliff Inn Adventures against any loss, damage, liability, legal cost, veterinary cost, or claim caused by my pet or by my negligence in supervising my pet. I authorise Cliff Inn Adventures to obtain emergency veterinary care for my pet if I cannot be reached promptly, and I agree to pay all associated costs.</p>
+
+          <h4>Photo / Video Consent</h4>
+          <p>I grant permission to Cliff Inn Adventures to use photos and videos taken during activities for marketing and promotional purposes, without compensation. This consent includes images of any pet I bring to the activity.</p>
+
+          <h4>Governing Law</h4>
+          <p>This agreement is governed under the laws of India.</p>
+
+          <h4>Declaration</h4>
+          <p>I have carefully read and fully understood this agreement and sign it voluntarily.</p>
+        </div>
+
+        <label class="agree-row" for="agree">
+          <input type="checkbox" id="agree">
+          <span>I have read and I agree to the MPR consent.</span>
+        </label>
+
+        <div class="nav-row">
+          <button type="button" class="secondary" data-back>Back</button>
+          <button type="button" class="primary" id="toStep3" disabled>Agree and sign</button>
+        </div>
+      </section>
+
+      <!-- STEP 3 — signature -->
+      <section data-step="3" hidden>
+        <h1>Sign</h1>
+        <p class="section-sub">Sign inside the box with your finger or a pen.</p>
+
+        <canvas id="sigPad"></canvas>
+        <p class="fine-print">By signing, I give Cliff Inn Adventures my consent to contact me via phone call, SMS, or WhatsApp on the phone number I have provided.</p>
+        <button type="button" class="secondary" id="clearSig">Clear signature</button>
+
+        <div class="nav-row">
+          <button type="button" class="secondary" data-back>Back</button>
+          <button type="submit" class="primary" id="submitBtn" disabled>Submit</button>
+        </div>
+      </section>
+    </form>
+
+    <p id="status" role="status" aria-live="polite"></p>
+
+    <!-- STEP 4 — show team -->
+    <section data-step="4" class="ticket" hidden>
+      <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="var(--color-ember-2)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"></circle>
+        <path d="m8 12.5 2.5 2.5L16 9.5"></path>
+      </svg>
+      <h1>Please show this to our team</h1>
+      <p>Show this to our team to confirm your activity and get started — a boat will be assigned to you.</p>
+      <p id="ticketWarn" class="ticket-warn" hidden>Not confirmed — please ask our team to verify your entry.</p>
+      <div class="show-team">
+        <strong id="ticketName"></strong>
+        <dl>
+          <dt>Phone</dt><dd id="ticketPhone"></dd>
+          <dt>Party</dt><dd id="ticketParty"></dd>
+        </dl>
+      </div>
+      <button type="button" class="primary" id="newCustomer">New customer</button>
+    </section>
+  </div>
+</main>
+
+<script>
+// Deploy script/ (this folder) via clasp, paste its /exec URL here.
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzKAfqzuvY3vm_o9eiZcie3ZxGDtAOmcF3o6XiS3eLruBOAvVjUW0dG_xCjU6397bHU/exec';
+const MAX_KIDS = 5;
+const AUTO_RESET_MS = 30000;
+
+const form = document.getElementById('consent');
+const stepper = document.getElementById('stepper');
+const sections = document.querySelectorAll('[data-step]');
+const video = document.getElementById('video');
+const captureBtn = document.getElementById('captureBtn');
+const statusEl = document.getElementById('status');
+const hasPet = document.getElementById('hasPet');
+const hasKids = document.getElementById('hasKids');
+const petFields = document.getElementById('petFields');
+const kidFields = document.getElementById('kidFields');
+const kidCount = document.getElementById('kidCount');
+const kidList = document.getElementById('kidList');
+const slotsEl = document.getElementById('slots');
+const agree = document.getElementById('agree');
+const toStep2 = document.getElementById('toStep2');
+const toStep3 = document.getElementById('toStep3');
+const submitBtn = document.getElementById('submitBtn');
+const sigPad = document.getElementById('sigPad');
+
+for (let i = 1; i <= MAX_KIDS; i++) {
+  kidCount.append(new Option(i, i));
+}
+
+let stream = null;
+let activeSlot = null;
+const photos = {}; // slot id -> dataURL
+let currentStep = 1;
+let resetTimer = null;
+let submitting = false;
+
+/* --- steps --- */
+
+function showStep(n) {
+  currentStep = n;
+  sections.forEach((el) => { el.hidden = Number(el.dataset.step) !== n; });
+  [...stepper.children].forEach((li, i) => {
+    li.classList.toggle('active', i + 1 === n);
+    li.classList.toggle('done', i + 1 < n);
+  });
+  if (n === 3) initSigPad();
+  if (n !== 1) cancelCapture();
+  window.scrollTo(0, 0);
+}
+
+document.querySelectorAll('[data-back]').forEach((btn) => {
+  btn.onclick = () => { if (!submitting) showStep(currentStep - 1); };
+});
+
+toStep2.onclick = () => {
+  const slots = currentSlots();
+  const missingPhoto = slots.find((s) => !photos[s.id]);
+  if (!form.reportValidity()) return;
+  if (missingPhoto) {
+    statusEl.textContent = 'Take the photo: ' + missingPhoto.label;
+    statusEl.classList.add('error');
+    return;
+  }
+  statusEl.textContent = '';
+  statusEl.classList.remove('error');
+  showStep(2);
+};
+
+agree.onchange = () => { toStep3.disabled = !agree.checked; };
+toStep3.onclick = () => showStep(3);
+
+/* --- signature pad --- */
+
+const sigCtx = sigPad.getContext('2d');
+let sigReady = false;
+let drawing = false;
+let hasInk = false;
+
+function initSigPad() {
+  if (sigReady) return; // re-init wipes the drawing but not hasInk — never reset canvas size mid-flow
+  const dpr = window.devicePixelRatio || 1;
+  const w = sigPad.clientWidth;
+  sigPad.width = w * dpr;
+  sigPad.height = 200 * dpr;
+  sigCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  sigCtx.lineWidth = 2.5;
+  sigCtx.lineCap = 'round';
+  sigCtx.lineJoin = 'round';
+  sigCtx.strokeStyle = getComputedStyle(document.body).getPropertyValue('--color-ink');
+  sigReady = true;
+}
+
+function sigPos(e) {
+  const r = sigPad.getBoundingClientRect();
+  return { x: e.clientX - r.left, y: e.clientY - r.top };
+}
+
+sigPad.addEventListener('pointerdown', (e) => {
+  if (!sigReady) return;
+  drawing = true;
+  hasInk = true;
+  submitBtn.disabled = false;
+  sigPad.setPointerCapture(e.pointerId);
+  const p = sigPos(e);
+  sigCtx.beginPath();
+  sigCtx.moveTo(p.x, p.y);
+});
+
+sigPad.addEventListener('pointermove', (e) => {
+  if (!drawing) return;
+  const p = sigPos(e);
+  sigCtx.lineTo(p.x, p.y);
+  sigCtx.stroke();
+});
+
+['pointerup', 'pointercancel'].forEach((ev) => {
+  sigPad.addEventListener(ev, () => { drawing = false; });
+});
+
+document.getElementById('clearSig').onclick = () => {
+  sigCtx.clearRect(0, 0, sigPad.width, sigPad.height);
+  hasInk = false;
+  submitBtn.disabled = true;
+};
+
+/* --- pet / kids / photo slots --- */
+
+function currentSlots() {
+  const slots = [{ id: 'you', label: 'Your photo', file: 'photo.jpg' }];
+  const n = hasKids.checked ? Number(kidCount.value) : 0;
+  for (let i = 0; i < n; i++) {
+    const name = document.getElementById('kidName' + i)?.value.trim();
+    slots.push({ id: 'kid' + i, label: (name || 'Kid ' + (i + 1)) + ' — own photo', file: 'kid' + (i + 1) + '.jpg', param: 'kid_photo_' + i });
+  }
+  if (hasPet.checked) {
+    const petName = document.getElementById('petName').value.trim();
+    slots.push({ id: 'pet', label: (petName ? petName + ' (pet)' : 'Pet') + ' — with you', file: 'pet.jpg', param: 'pet_photo' });
+  }
+  return slots;
+}
+
+function renderSlots() {
+  const slots = currentSlots();
+  for (const id of Object.keys(photos)) {
+    if (!slots.some((s) => s.id === id)) delete photos[id];
+  }
+  if (activeSlot && !slots.some((s) => s.id === activeSlot)) cancelCapture();
+  slotsEl.innerHTML = '';
+  for (const slot of slots) {
+    const el = document.createElement('div');
+    el.className = 'slot' + (photos[slot.id] ? ' captured' : '');
+    el.innerHTML =
+      '<div class="slot-head"><span class="slot-name"></span><span class="slot-status"></span></div>' +
+      '<img alt="">' +
+      '<button type="button" class="secondary"></button>';
+    el.querySelector('.slot-name').textContent = slot.label;
+    el.querySelector('.slot-status').textContent = photos[slot.id] ? 'Captured' : 'Photo needed';
+    const img = el.querySelector('img');
+    const btn = el.querySelector('button');
+    if (photos[slot.id]) {
+      img.src = photos[slot.id];
+      img.style.display = 'block';
+      btn.textContent = 'Retake';
+    } else {
+      btn.textContent = 'Take photo';
+    }
+    btn.onclick = () => startCamera(slot.id);
+    slotsEl.append(el);
+  }
+}
+
+function renderKids() {
+  const n = hasKids.checked ? Number(kidCount.value) : 0;
+  kidList.innerHTML = '';
+  for (let i = 0; i < n; i++) {
+    const fs = document.createElement('fieldset');
+    fs.innerHTML =
+      '<legend>Kid ' + (i + 1) + '</legend>' +
+      '<label for="kidName' + i + '">Name</label><input id="kidName' + i + '" data-kid="' + i + '" required>' +
+      '<label for="kidAge' + i + '">Age</label><input id="kidAge' + i + '" type="number" min="1" max="17" inputmode="numeric" required>' +
+      '<label for="kidGender' + i + '">Gender</label>' +
+      '<select id="kidGender' + i + '" required><option value="">Choose…</option><option>Male</option><option>Female</option><option>Other</option></select>';
+    kidList.append(fs);
+  }
+  renderSlots();
+}
+
+hasPet.onchange = () => {
+  petFields.hidden = !hasPet.checked;
+  petFields.querySelectorAll('input').forEach((el) => { el.required = hasPet.checked; el.disabled = !hasPet.checked; });
+  renderSlots();
+};
+hasKids.onchange = () => {
+  kidFields.hidden = !hasKids.checked;
+  kidCount.required = hasKids.checked;
+  kidCount.disabled = !hasKids.checked;
+  renderKids();
+};
+kidCount.onchange = renderKids;
+kidList.addEventListener('input', (e) => { if (e.target.dataset.kid !== undefined) renderSlots(); });
+
+/* --- camera --- */
+
+async function startCamera(slotId) {
+  cancelCapture();
+  activeSlot = slotId;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: true });
+    video.srcObject = stream;
+    video.style.display = 'block';
+    captureBtn.hidden = false;
+    statusEl.textContent = '';
+    statusEl.classList.remove('error');
+  } catch (err) {
+    activeSlot = null;
+    statusEl.textContent = 'Camera error: ' + err.message;
+    statusEl.classList.add('error');
+  }
+}
+
+captureBtn.onclick = () => {
+  const canvas = document.createElement('canvas');
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext('2d').drawImage(video, 0, 0);
+  photos[activeSlot] = canvas.toDataURL('image/jpeg', 0.8);
+  cancelCapture();
+  renderSlots();
+};
+
+function cancelCapture() {
+  if (stream) stream.getTracks().forEach((t) => t.stop());
+  stream = null;
+  activeSlot = null;
+  video.style.display = 'none';
+  captureBtn.hidden = true;
+}
+
+/* --- submit + final screen --- */
+
+form.onsubmit = async (e) => {
+  e.preventDefault();
+  if (!hasInk || submitting) return;
+  submitting = true;
+  submitBtn.disabled = true;
+  statusEl.classList.remove('error');
+  statusEl.textContent = 'Submitting…';
+
+  const slots = currentSlots();
+  const kids = [];
+  if (hasKids.checked) {
+    for (let i = 0; i < Number(kidCount.value); i++) {
+      kids.push({
+        name: document.getElementById('kidName' + i).value.trim(),
+        age: document.getElementById('kidAge' + i).value,
+        gender: document.getElementById('kidGender' + i).value,
+      });
+    }
+  }
+  const data = new URLSearchParams(new FormData(form));
+  data.set('kids', JSON.stringify(kids));
+  for (const slot of slots) {
+    data.set(slot.param || 'photo', photos[slot.id].split(',')[1]);
+  }
+  data.set('signature', sigPad.toDataURL('image/png').split(',')[1]);
+  try {
+    // Apps Script /exec 302-redirects and that response lacks CORS headers,
+    // so a readable fetch always fails. no-cors = fire-and-forget: the POST
+    // still executes doPost; only a network error rejects.
+    if (!navigator.onLine) throw new Error('No internet connection');
+    await fetch(APPS_SCRIPT_URL, { method: 'POST', mode: 'no-cors', body: data });
+    fillTicket(kids.length, hasPet.checked);
+    const confirmed = await verifySubmission(data.get('name'), data.get('phone'));
+    document.getElementById('ticketWarn').hidden = confirmed;
+    showStep(4);
+    statusEl.textContent = '';
+    resetTimer = setTimeout(reset, AUTO_RESET_MS);
+  } catch (err) {
+    statusEl.textContent = 'Submit failed: ' + err.message;
+    statusEl.classList.add('error');
+    submitBtn.disabled = false;
+  } finally {
+    submitting = false;
+  }
+};
+
+function fillTicket(kids, pet) {
+  const name = document.getElementById('name').value.trim();
+  const parts = ['You'];
+  if (kids) parts.push(kids + (kids === 1 ? ' kid' : ' kids'));
+  if (pet) parts.push(document.getElementById('petName').value.trim() || '1 pet');
+  document.getElementById('ticketName').textContent = name;
+  document.getElementById('ticketPhone').textContent = document.getElementById('phone').value.trim();
+  document.getElementById('ticketParty').textContent = parts.join(' + ');
+}
+
+function verifySubmission(name, phone) {
+  const attempt = () => new Promise((resolve) => {
+    const cb = '__kioskCheck' + Date.now() + Math.random().toString(36).slice(2);
+    const s = document.createElement('script');
+    const timer = setTimeout(cleanup, 8000);
+    function cleanup() {
+      clearTimeout(timer);
+      delete window[cb];
+      s.remove();
+      resolve(false);
+    }
+    window[cb] = (data) => { clearTimeout(timer); delete window[cb]; s.remove(); resolve(!!data.found); };
+    s.onerror = cleanup;
+    s.src = APPS_SCRIPT_URL + '?callback=' + cb + '&name=' + encodeURIComponent(name) + '&phone=' + encodeURIComponent(phone);
+    document.body.append(s);
+  });
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  return (async () => {
+    for (let i = 0; i < 5; i++) {
+      if (await attempt()) return true;
+      await sleep(2000);
+    }
+    return false;
+  })();
+}
+
+document.getElementById('newCustomer').onclick = reset;
+
+function reset() {
+  clearTimeout(resetTimer);
+  cancelCapture();
+  form.reset();
+  Object.keys(photos).forEach((k) => delete photos[k]);
+  petFields.hidden = true;
+  kidFields.hidden = true;
+  petFields.querySelectorAll('input').forEach((el) => { el.required = false; el.disabled = false; });
+  kidCount.disabled = false;
+  kidList.innerHTML = '';
+  sigCtx.clearRect(0, 0, sigPad.width, sigPad.height);
+  hasInk = false;
+  submitBtn.disabled = true;
+  toStep3.disabled = true;
+  statusEl.textContent = '';
+  statusEl.classList.remove('error');
+  renderSlots();
+  showStep(1);
+}
+
+renderSlots();
+</script>
+</body>
+</html>

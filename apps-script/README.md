@@ -35,6 +35,26 @@ participant. The temporary Doc is trashed — the PDF is the only artifact.
   folder, the participant receives the email, and the temporary Google Doc is
   in the trash.
 
+## Sending from your own domain (Resend)
+
+By default emails are sent by the script owner's Gmail (`MailApp`). To send from
+an address on your own domain (e.g. `hello@cliffinnadventures.com`) via
+[Resend](https://resend.com):
+
+1. Sign up at Resend, go to **API Keys → Create**, and copy the key (`re_…`).
+2. In Resend → **Domains → Add domain**, enter your domain and add the SPF /
+   DKIM records it shows to your DNS provider. Wait for the domain to verify
+   (usually minutes).
+3. In the Apps Script editor: **Project Settings → Script Properties → Add
+   property**:
+   - `RESEND_API_KEY` = your `re_…` key
+   - `RESEND_FROM` = sender display, e.g. `Cliff-Inn Adventures <hello@yourdomain.com>`
+4. Redeploy as a **new version** (see below) and submit a test waiver.
+
+Until `RESEND_API_KEY` is set, the script keeps using the Gmail fallback, so
+nothing breaks mid-setup. The owner-copy email and participant `reply_to` still
+go to `OWNER_COPY_EMAIL`.
+
 ## Make the PDF look designed (optional template)
 
 By default the PDF is a clean but plain field/value table. For full control
@@ -91,6 +111,15 @@ From then on every submission adds a row (`submittedAt`, `form`, contact
 details, waiver fields, and the waiver's PDF filename in the `pdf` column).
 If `SHEET_ID` is empty, sheet logging is silently skipped and everything else
 keeps working.
+
+### New Year Camping tab
+
+Submissions from `new-year-camping.html` (`data-form="new-year-camping"`) post
+only to this Apps Script and are written to a **`New Year Camping`** tab in
+`SHEET_ID` (the Cliffinn Mastersheet). If the tab does not exist yet, the
+script creates it and writes the header row automatically:
+
+`submittedAt | fullName | email | phone | package | guests | activity | message | page`
 
 ## Updating the script later
 

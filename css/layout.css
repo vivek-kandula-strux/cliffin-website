@@ -49,10 +49,10 @@
 /* Deeper pine — same trick, one step darker for editorial sections
    that want a heavier, moon-lit atmosphere. */
 .section--pine-deep {
-  background: #112118;
+  background: var(--color-forest-deep);
   --color-text: var(--color-ink-on-dark);
   --color-text-muted: var(--color-body-on-dark);
-  box-shadow: 0 0 0 100vmax #112118;
+  box-shadow: 0 0 0 100vmax var(--color-forest-deep);
   clip-path: inset(0 -100vmax);
 }
 
@@ -60,7 +60,7 @@
    contexts, match the surrounding surface so the frame disappears
    into the section instead of ringing it in cream. */
 .section--dark .photo-pair__front { border-color: var(--color-forest); }
-.section--pine-deep .photo-pair__front { border-color: #112118; }
+.section--pine-deep .photo-pair__front { border-color: var(--color-forest-deep); }
 
 /* Cinematic story-flow — a whisper of warm mist bleeds up from the previous
    section so blocks read as chapters of one continuous narrative, not
@@ -141,7 +141,7 @@
 .parallax-scene + .section--forest {
   padding-top: 0;
 }
-#expeditions { background-color: #10281D; }
+#expeditions { background-color: var(--color-forest-deepest); }
 .section--forest > .container--wide { position: relative; z-index: 1; }
 
 .section--forest .section-head h2 {

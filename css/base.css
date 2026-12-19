@@ -125,8 +125,10 @@ a:focus-visible {
   justify-content: center;
 }
 
+/* Genuinely dark contexts only (forest sections, dark tiles/panels) — amber-2
+   stays readable on dark; light-context eyebrows use --color-subheading. */
 .eyebrow--on-dark {
-  color: var(--color-subheading);
+  color: var(--color-amber-2);
 }
 
 /* Section headline row */

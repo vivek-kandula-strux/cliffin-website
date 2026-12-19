@@ -6,7 +6,8 @@
  * the template, embeds the signature, exports a PDF, saves it into a Drive
  * folder and emails a copy to the participant. Every submission (waiver or
  * not) is appended as a row to a Google Sheet, which doubles as the
- * entries dashboard.
+ * entries dashboard. New Year Camping registrations go to their own
+ * "New Year Camping" tab; other forms go to the "Submissions" tab.
  *
  * Deploy: see README.md in this folder.
  */
@@ -19,6 +20,13 @@ const FOLDER_ID = '1c6zDQzeWbcr6DhZO-y_YiV7I1yz1i_bf';
 
 // Email address that receives a copy of every signed waiver (leave '' to skip).
 const OWNER_COPY_EMAIL = 'cliffinnadventures@gmail.com';
+
+// Emails are sent through Resend (https://resend.com) when configured, so the
+// "From" address is your own domain instead of the script owner's Gmail.
+// Set two Script Properties (Project Settings → Script Properties) once:
+//   RESEND_API_KEY  — your Resend API key (re_…)
+//   RESEND_FROM     — verified sender, e.g. "Cliff-Inn Adventures <hello@yourdomain.com>"
+// While RESEND_API_KEY is empty, MailApp (script owner's Gmail) is used.
 
 // Optional: ID of a Google Doc used as the PDF template. When set, each waiver
 // is a copy of this doc with {{placeholders}} filled in — design it once in
@@ -90,18 +98,21 @@ function handleWaiver_(data) {
     'See you out there!\n' +
     'Team Cliff-Inn Adventures';
 
-  MailApp.sendEmail({
+  sendMail_({
     to: data.email,
-    replyTo: OWNER_COPY_EMAIL || undefined,
     subject: 'Your signed Cliff-Inn Adventures waiver',
     body: emailBody,
     attachments: [pdf],
   });
 
   if (OWNER_COPY_EMAIL && data.email !== OWNER_COPY_EMAIL) {
-    MailApp.sendEmail(OWNER_COPY_EMAIL, 'Waiver signed: ' + (data.fullName || 'Participant'),
-      'Programme: ' + (data.activity || '-') + '\nDate: ' + (data.activityDate || '-') +
-      '\nEmail: ' + (data.email || '-'));
+    sendMail_({
+      to: OWNER_COPY_EMAIL,
+      subject: 'Waiver signed: ' + (data.fullName || 'Participant'),
+      body:
+        'Programme: ' + (data.activity || '-') + '\nDate: ' + (data.activityDate || '-') +
+        '\nEmail: ' + (data.email || '-'),
+    });
   }
 
   return fileName;
@@ -111,7 +122,7 @@ function doGet() {
   return json_({
     ok: true,
     service: 'cliff-inn-waiver',
-    version: 3,
+    version: 4,
     templateActive: Boolean(TEMPLATE_ID && TEMPLATE_ID !== 'PASTE_TEMPLATE_DOC_ID'),
     sheetActive: Boolean(SHEET_ID),
   });
@@ -225,10 +236,30 @@ function setupSheet() {
   return sheet.getId();
 }
 
+const NEW_YEAR_CAMPING_TAB = 'New Year Camping';
+const NEW_YEAR_CAMPING_COLUMNS = [
+  'submittedAt', 'fullName', 'email', 'phone', 'package', 'guests', 'activity', 'message', 'page',
+];
+
 /** Append one row per submission. No-op when SHEET_ID is not configured. */
 function logToSheet_(data, pdfFileName) {
   if (!SHEET_ID) return;
-  const row = SHEET_COLUMNS.map(function (key) {
+  const ss = SpreadsheetApp.openById(SHEET_ID);
+
+  if (data.form === 'new-year-camping') {
+    const tab = ss.getSheetByName(NEW_YEAR_CAMPING_TAB) || ss.insertSheet(NEW_YEAR_CAMPING_TAB);
+    if (tab.getLastRow() === 0) tab.appendRow(NEW_YEAR_CAMPING_COLUMNS);
+    tab.appendRow(sheetRow_(NEW_YEAR_CAMPING_COLUMNS, data, pdfFileName));
+    return;
+  }
+
+  // Prefer a tab named "Submissions"; otherwise use whichever tab exists.
+  const tab = ss.getSheetByName('Submissions') || ss.getSheets()[0];
+  tab.appendRow(sheetRow_(SHEET_COLUMNS, data, pdfFileName));
+}
+
+function sheetRow_(columns, data, pdfFileName) {
+  return columns.map(function (key) {
     if (key === 'pdf') return pdfFileName;
     // The browser sends UTC ISO strings — display them in IST instead.
     if (key === 'submittedAt' && data.submittedAt) {
@@ -238,10 +269,51 @@ function logToSheet_(data, pdfFileName) {
     if (Array.isArray(value)) return value.join(', ');
     return value === undefined || value === null ? '' : String(value);
   });
-  const ss = SpreadsheetApp.openById(SHEET_ID);
-  // Prefer a tab named "Submissions"; otherwise use whichever tab exists.
-  const tab = ss.getSheetByName('Submissions') || ss.getSheets()[0];
-  tab.appendRow(row);
+}
+
+/**
+ * Send one email. Uses Resend when RESEND_API_KEY is set in Script Properties
+ * (own-domain From, better deliverability); otherwise falls back to MailApp
+ * from the script owner's Gmail. Participant replies go to OWNER_COPY_EMAIL.
+ */
+function sendMail_(opts) {
+  const props = PropertiesService.getScriptProperties();
+  const apiKey = props.getProperty('RESEND_API_KEY');
+
+  if (!apiKey) {
+    MailApp.sendEmail({
+      to: opts.to,
+      replyTo: OWNER_COPY_EMAIL || undefined,
+      subject: opts.subject,
+      body: opts.body,
+      attachments: opts.attachments || [],
+    });
+    return;
+  }
+
+  const payload = {
+    from: props.getProperty('RESEND_FROM') || OWNER_COPY_EMAIL,
+    to: [opts.to],
+    reply_to: OWNER_COPY_EMAIL ? [OWNER_COPY_EMAIL] : undefined,
+    subject: opts.subject,
+    text: opts.body,
+  };
+  if (opts.attachments && opts.attachments.length) {
+    payload.attachments = opts.attachments.map(function (blob) {
+      return { filename: blob.getName(), content: Utilities.base64Encode(blob.getBytes()) };
+    });
+  }
+
+  const response = UrlFetchApp.fetch('https://api.resend.com/emails', {
+    method: 'post',
+    contentType: 'application/json',
+    headers: { Authorization: 'Bearer ' + apiKey },
+    payload: JSON.stringify(payload),
+    muteHttpExceptions: true,
+  });
+  if (response.getResponseCode() >= 400) {
+    throw new Error('Resend failed: ' + response.getContentText());
+  }
 }
 
 function sanitize_(name) {

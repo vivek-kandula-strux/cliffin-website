@@ -28,17 +28,18 @@ The user has the `caveman` skill active by default at **full** intensity.
 
 ```text
 index.html, about.html, adventure-workshops.html, camp-sites.html,
-contact.html, corporate-packages.html, gallery.html, school-programs.html,
-waiver.html, waiver-conditions.html
+contact.html, corporate-packages.html, gallery.html, new-year-camping.html,
+school-programs.html, waiver.html, waiver-conditions.html, 404.html
 
 css/
-  main.css          @imports variables → reset → base → layout → components → animations → utilities → print → modal
+  main.css          Concatenated production stylesheet (variables → reset → base → layout → components → animations → utilities → print → modal). Re-concatenate after editing source layers.
   variables.css     Design tokens (colors, type, space, radii, motion, gradients)
   reset.css
   base.css          Typography, focus, skip-link
   layout.css        Containers, grids
   components.css    Buttons, cards, nav, footer, forms, hero
   animations.css    data-animate initial states + view transitions
+  school-animations.css  School Programs page motion layer
   utilities.css
   print.css
   modal.css
@@ -54,11 +55,23 @@ partials/
   nav.html          Source of truth for site header
   footer.html       Source of truth for site footer
 
+apps-script/
+  README.md         Waiver PDF + sheet setup
+  waiver.gs         Apps Script web app
+
+kiosk/              Kiosk consent app (self-contained: index.html page, kiosk.gs Apps Script backend, WEB_REWRITE.md spec)
+
+scripts/
+  audit-checklist.js
+  audit-production-assets.js
+  optimize-production-images.py
+
 assets/
   Background/       Hero / footer imagery
   Logo/             WebP logos at multiple widths
   images/           Page-specific imagery
   favicons/         favicon.svg only
+  og/               Open Graph images
 ```
 
 ### Partials workflow
@@ -103,12 +116,20 @@ Lora:ital,wght@1,400;1,500
 | Token | Value | Use |
 |-------|-------|-----|
 | `--color-ink` | `oklch(0.23 0.03 158)` | Primary text on light |
-| `--color-ember` | `oklch(0.67 0.15 47)` | Primary accent, links, CTAs |
+| `--color-ember` | `oklch(0.67 0.15 47)` | Primary accent (decorative fills, gradients, pressed states) |
+| `--color-ember-text` | `oklch(0.44 0.14 47)` | Ember safe for text on light bg (links, eyebrows, h3) |
+| `--color-ember-2` | `oklch(0.55 0.15 47)` | Gradient start — white text passes WCAG AA |
+| `--color-ember-3` | `oklch(0.50 0.15 47)` | Gradient end — white text passes WCAG AA |
 | `--color-sky` | `oklch(0.52 0.1 232)` | Secondary accent |
 | `--color-amber` | `oklch(0.8 0.14 52)` | Stars, warm accents on dark |
+| `--color-amber-2` | `oklch(0.8 0.13 55)` | On-dark eyebrow |
 | `--color-page` | `oklch(0.955 0.012 88)` | Page background |
 | `--color-card` | `oklch(0.99 0.006 88)` | Light cards |
-| `--color-subheading` | `oklch(0.67 0.15 47)` | H3-level titles |
+| `--color-subheading` | `var(--color-ember-text)` | H3-level titles |
+| `--color-focus-ring` | `var(--color-ember-text)` | Focus indicator (passes 3:1) |
+| `--color-forest` | `#132119` | Deep pine section background |
+| `--color-forest-deep` | `#112118` | Darker pine (`.section--pine-deep`) |
+| `--color-forest-deepest` | `#10281D` | Deepest pine (`#expeditions` band) |
 
 Dark contexts use the `.on-dark` class; it redefines `--color-text`, `--color-text-muted`, `--color-link` and `--color-link-hover`.
 
@@ -150,10 +171,11 @@ Flat color = secondary/utility. Gradient = premium surfaces (hero, CTA-dark, sta
 
 ## 7. Forms and webhook
 
-- Contact and register-interest forms dual-write to the Pabbly webhook and the Google Apps Script web app; both URLs live in `js/config.js` (`WEBHOOK_URL`, `FORMS_WEBHOOK_URL`). The waiver form posts only to the Apps Script (`FORMS_WEBHOOK_URL`).
-- In the Apps Script ([apps-script/](apps-script/)): waiver submissions generate a PDF from a Google Doc template (signature embedded), saved to a Drive folder, and emailed to the participant; every submission is appended as a row to the "Cliff-Inn Submissions" sheet (the dashboard) when `SHEET_ID` is configured.
+- Contact and register-interest forms dual-write to the Pabbly webhook and the Google Apps Script web app; both URLs live in `js/config.js` (`WEBHOOK_URL`, `FORMS_WEBHOOK_URL`). The waiver form and New Year Camping registration (`data-form="new-year-camping"`) post only to the Apps Script (`FORMS_WEBHOOK_URL`).
+- In the Apps Script ([apps-script/](apps-script/)): waiver submissions generate a PDF from a Google Doc template (signature embedded), saved to a Drive folder, and emailed to the participant; every submission is appended as a row to the spreadsheet configured in `SHEET_ID` (the dashboard / Cliffinn Mastersheet) when `SHEET_ID` is configured.
 - Until the script URL is set, the form logs the payload to the console and shows the success UI.
-- The sheet has fixed columns: `submittedAt | form | fullName | email | phone | audience | trip | experiences | activity | activityDate | tripStartDate | tripEndDate | dateOfBirth | emergencyContactName | emergencyContactPhone | declaration | message | pdf | page`.
+- The `Submissions` tab has fixed columns: `submittedAt | form | fullName | email | phone | audience | trip | experiences | activity | activityDate | tripStartDate | tripEndDate | dateOfBirth | emergencyContactName | emergencyContactPhone | declaration | message | pdf | page`.
+- The `New Year Camping` tab (auto-created by the script) has columns: `submittedAt | fullName | email | phone | package | guests | activity | message | page`.
 
 ## 8. Accessibility
 
@@ -188,10 +210,12 @@ Before deploying any change, verify:
 ## 11. Deployment
 
 - Deploy the repo root as a static site.
-- Replace Unsplash placeholder URLs with real photography before public launch.
+- Replace placeholder WebP images with real photography before public launch.
 - Generate PNG favicon set (192, 512, apple-touch-icon) once final artwork exists.
 - Add real legal pages and update footer links.
-- Set `WEBHOOK_URL` and test the live form end-to-end.
+- Enforce HTTPS (301) and set the apex → `www` redirect at the host.
+- Configure the host to serve `404.html` with a real `404` status.
+- Set `WEBHOOK_URL` and `FORMS_WEBHOOK_URL`, then test the live form end-to-end.
 
 ## 12. Things to never invent
 

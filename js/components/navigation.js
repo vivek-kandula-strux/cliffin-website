@@ -33,7 +33,8 @@ export function initNavigation() {
 
     if (open) {
       document.body.style.overflow = 'hidden';
-      focusTrapHandler = createFocusTrap(panel);
+      panel.querySelector('a, button')?.focus();
+      focusTrapHandler = createFocusTrap(panel, toggle);
       document.addEventListener('keydown', focusTrapHandler);
     } else {
       document.body.style.overflow = '';
@@ -129,6 +130,7 @@ function pageKeyFromPath(path) {
     'adventure-workshops.html': 'workshops',
     'corporate-packages.html': 'corporate',
     'camp-sites.html': 'camps',
+    'new-year-camping.html': 'camps',
     'gallery.html': 'gallery',
     'about.html': 'about',
     'contact.html': 'contact',
@@ -136,7 +138,7 @@ function pageKeyFromPath(path) {
   return map[path] || null;
 }
 
-function createFocusTrap(root) {
+function createFocusTrap(root, toggle) {
   const focusableSelector =
     'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -146,6 +148,7 @@ function createFocusTrap(root) {
     const focusable = Array.from(root.querySelectorAll(focusableSelector)).filter(
       (el) => !el.closest('[hidden]') && getComputedStyle(el).display !== 'none'
     );
+    if (toggle) focusable.unshift(toggle);
 
     if (focusable.length === 0) {
       event.preventDefault();

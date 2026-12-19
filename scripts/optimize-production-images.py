@@ -9,21 +9,24 @@ MAX_BYTES = 195 * 1024
 
 TARGETS = (
     (
-        ROOT / "assets/Expeditions/Dog Kayaking Website YT.png",
+        ROOT / "masters/Dog Kayaking Website YT.png",
         ROOT / "assets/Expeditions/Dog Kayaking Website YT.webp",
         "WEBP",
     ),
     (
-        ROOT / "assets/Background/adventure-workshops-hero-cliffin.png",
+        ROOT / "masters/adventure-workshops-hero-cliffin.png",
         ROOT / "assets/Background/adventure-workshops-hero-cliffin.webp",
         "WEBP",
     ),
     (ROOT / "assets/images/cliffinnadventures/school-programs/school-wix-01.webp", None, "WEBP"),
+    (ROOT / "assets/images/cliffinnadventures/school-programs/school-wix-02.webp", None, "WEBP"),
+    (ROOT / "assets/images/cliffinnadventures/school-programs/school-wix-03.webp", None, "WEBP"),
+    (ROOT / "assets/images/cliffinnadventures/school-programs/school-wix-04.webp", None, "WEBP"),
+    (ROOT / "assets/images/cliffinnadventures/school-programs/school-wix-05.webp", None, "WEBP"),
+    (ROOT / "assets/images/cliffinnadventures/school-programs/school-wix-09.webp", None, "WEBP"),
     (ROOT / "assets/og-image.jpg", None, "JPEG"),
     (ROOT / "assets/Background/hero-image-2-2560.webp", None, "WEBP"),
-    (ROOT / "assets/images/cliffinnadventures/school-programs/school-wix-03.webp", None, "WEBP"),
     (ROOT / "assets/Background/hero-image-2-1920.webp", None, "WEBP"),
-    (ROOT / "assets/images/cliffinnadventures/school-programs/school-wix-05.webp", None, "WEBP"),
     (ROOT / "assets/images/cliffinnadventures/adventure-workshops/workshop-action-1.webp", None, "WEBP"),
     (ROOT / "assets/og/og-school-programs.webp", None, "WEBP"),
     (ROOT / "assets/images/cliffinnadventures/adventure-workshops/workshop-briefing.webp", None, "WEBP"),

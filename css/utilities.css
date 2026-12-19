@@ -15,7 +15,6 @@
 .u-mt-4 { margin-top: 1rem; }
 .u-mt-6 { margin-top: 1.5rem; }
 .u-mt-8 { margin-top: 2rem; }
-.u-mt-12 { margin-top: 3rem; }
 .u-mb-8 { margin-bottom: 2rem; }
 
 /* Flex helpers */
@@ -49,3 +48,80 @@
   white-space: nowrap;
   border: 0;
 }
+
+/* ============================================================
+   Pixel-precise spacing / sizing — used by the inline-style
+   refactor. Prefer design tokens for new work; these exist to
+   let legacy pages drop style="" attributes without redesign.
+   ============================================================ */
+.u-mt-10 { margin-top: 10px; }
+.u-mt-12 { margin-top: 12px; }
+.u-mt-14 { margin-top: 14px; }
+.u-mt-16 { margin-top: 16px; }
+.u-mb-10 { margin-bottom: 10px; }
+.u-mt-20 { margin-top: 20px; }
+.u-mt-22 { margin-top: 22px; }
+.u-mt-24 { margin-top: 24px; }
+.u-mt-26 { margin-top: 26px; }
+.u-mt-28 { margin-top: 28px; }
+.u-mt-36 { margin-top: 36px; }
+.u-mt-40 { margin-top: 40px; }
+.u-mt-44 { margin-top: 44px; }
+.u-mt-56 { margin-top: 56px; }
+.u-mb-26 { margin-bottom: 26px; }
+.u-mb-30 { margin-bottom: 30px; }
+.u-mb-34 { margin-bottom: 34px; }
+
+.u-fs-14 { font-size: 14px; }
+.u-fs-14_5 { font-size: 14.5px; }
+.u-fs-15 { font-size: 15px; }
+.u-fs-20 { font-size: 20px; }
+.u-fs-26 { font-size: 26px; }
+.u-fs-h1-inner { font-size: clamp(30px, 5vw, 46px); line-height: 1.05; }
+.u-fs-h2-inner { font-size: clamp(28px, 4.4vw, 48px); }
+.u-fs-h2-feat { font-size: clamp(28px, 4vw, 42px); line-height: 1.05; }
+.u-fs-h2-feat-sm { font-size: clamp(26px, 4vw, 42px); }
+.u-fs-h2-feat-xs { font-size: clamp(26px, 3.6vw, 38px); }
+
+.u-max-620 { max-width: 620px; }
+.u-max-760 { max-width: 760px; margin-inline: auto; }
+.u-max-880 { max-width: 880px; margin-inline: auto; }
+
+.u-color-soft { color: var(--color-ink-soft); }
+.u-color-muted { color: var(--color-ink-muted); }
+
+.card-grid--min-260 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px; }
+.card-grid--min-280 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 22px; }
+.split--gap-xl { --gap: clamp(2.25rem, 5vw, 4rem); }
+
+/* ============================================================
+   .legal-doc — long-form policy / release pages
+   ============================================================ */
+.legal-doc { max-width: 760px; margin-inline: auto; }
+.legal-doc h1 { margin-top: 10px; font-size: clamp(30px, 5vw, 46px); line-height: 1.05; }
+.legal-doc > p { margin: 14px 0 10px; }
+.legal-doc > p.legal-doc__sub { margin: 0 0 30px; font-size: 14.5px; }
+.legal-doc > p.legal-doc__law { margin: 0 0 10px; }
+.legal-doc__sections { display: flex; flex-direction: column; gap: 26px; }
+.legal-doc__sections section { display: flex; flex-direction: column; gap: 8px; }
+.legal-doc__sections h2 { margin: 0; font-size: 20px; }
+.legal-doc__sections p { margin: 0; color: var(--color-ink-soft); }
+.legal-doc__sections ol {
+  margin: 0;
+  padding-left: 22px;
+  color: var(--color-ink-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.legal-doc__actions { margin-top: 36px; display: flex; gap: 14px; flex-wrap: wrap; }
+
+/* Contact page — map + talk-card column */
+.contact-side { display: flex; flex-direction: column; gap: 18px; }
+.contact-map { position: relative; height: 300px; border-radius: var(--radius-card); overflow: hidden; }
+.contact-map__iframe { border: 0; width: 100%; height: 100%; }
+.talk-card__heading { margin: 0; font-size: 26px; color: var(--color-amber-2); }
+.talk-card__body { color: var(--color-body-on-dark); margin: 10px 0 18px; }
+
+/* Gallery page — video-tile caption title */
+.video-tile__name { font-family: var(--font-display); font-weight: 700; font-size: 19px; }

@@ -36,18 +36,24 @@ Opening the pages by double-clicking (`file://`) will not work — browsers bloc
 ├── contact.html
 ├── corporate-packages.html
 ├── gallery.html
+├── new-year-camping.html             31st Night Camping event + registration
 ├── school-programs.html
+├── waiver.html
+├── waiver-conditions.html
+├── 404.html
 │
 ├── css/
-│   ├── main.css                      Single import that pulls the layers below in order
+│   ├── main.css                      Concatenated production stylesheet (variables → modal)
 │   ├── variables.css                 Design tokens (color, type, space, radius, motion)
 │   ├── reset.css
 │   ├── base.css                      Body, typography, focus, skip link, eyebrows
 │   ├── layout.css                    Container, bento grid, card grid, breadcrumbs
 │   ├── components.css                Nav, footer, buttons, cards, forms, hero, tiles
 │   ├── animations.css                data-animate initial states + view transitions
+│   ├── school-animations.css         School Programs page motion layer
 │   ├── utilities.css
-│   └── print.css                     Print-friendly stylesheet
+│   ├── print.css                     Print-friendly stylesheet
+│   └── modal.css                     Modal / lightbox styles
 │
 ├── js/
 │   ├── main.js                       Entry — loaded as type="module"
@@ -55,7 +61,7 @@ Opening the pages by double-clicking (`file://`) will not work — browsers bloc
 │   ├── utils/dom.js
 │   ├── components/
 │   │   ├── navigation.js             Mobile menu, aria-expanded, aria-current
-│   │   ├── form.js                   Validate + POST to Google Sheet webhook
+│   │   ├── form.js                   Validate + POST to webhook(s)
 │   │   └── gallery.js                Filter buttons
 │   └── animations/
 │       ├── index.js                  Hero timeline + scroll reveals via GSAP
@@ -66,7 +72,20 @@ Opening the pages by double-clicking (`file://`) will not work — browsers bloc
 │   └── footer.html                   Source of truth for the site footer
 │
 ├── assets/
-│   └── favicons/favicon.svg
+│   ├── Background/                   Hero / footer imagery
+│   ├── Logo/                         WebP logos at multiple widths
+│   ├── images/                       Page-specific imagery
+│   ├── favicons/favicon.svg
+│   └── og/                           Open Graph images
+│
+├── apps-script/                      Google Apps Script for waiver PDF + sheet log
+│   ├── README.md
+│   └── waiver.gs
+│
+├── scripts/                          Build / audit helpers
+│   ├── audit-checklist.js
+│   ├── audit-production-assets.js
+│   └── optimize-production-images.py
 │
 ├── archive/                          Original Framer export + reference material
 │   ├── framer-source/                All .dc.html pages (Home, About, …)
@@ -173,7 +192,7 @@ Until you set that URL, the form will log its payload to the browser console and
 - Images use explicit `width`/`height` to prevent CLS, `loading="lazy"` below the fold, `fetchpriority="high"` on the LCP image only.
 - No third-party analytics (add your own when needed).
 - GSAP is loaded on demand from a CDN — no cost to visitors who prefer reduced motion.
-- CSS is layered but shipped as regular files; if you want to concatenate for prod, run any minifier over `css/*.css` — the `@import` order in [css/main.css](css/main.css) is authoritative.
+- CSS is layered in source files and concatenated into a single `@import`-free [css/main.css](css/main.css) for production. Re-concatenate in source order if you edit the layers.
 
 ---
 
@@ -181,7 +200,7 @@ Until you set that URL, the form will log its payload to the browser console and
 
 The bulk of the site is done, but the following need real-world information and can't be invented:
 
-- [ ] **Photography.** All images use curated Unsplash URLs matching the placeholder descriptions. Replace with the studio's own photos before launch — search + replace `https://images.unsplash.com/photo-…` with the real CDN.
+- [ ] **Photography.** All imagery is now local WebP served from `assets/`. Replace any remaining placeholders with the studio's own photos before launch.
 - [ ] **Legal pages.** The footer links to Privacy Policy / Cancellation / T&Cs / Release of Liability — currently `#`. Provide real URLs or pages.
 - [ ] **Business address.** [contact.html](contact.html) uses an OpenStreetMap tile centred on Hyderabad. Replace with the real campsite coordinates (`&marker=17.408%2C78.478`).
 - [ ] **Webhook.** Set `WEBHOOK_URL` in [js/config.js](js/config.js). Until then the form is a no-op that shows the success state.
@@ -206,8 +225,22 @@ Before deploying, load each page and:
 
 ---
 
+## Deployment
+
+Deploy the repo root as a static site to any host that serves plain HTML/CSS/JS.
+
+Host checklist before going live:
+
+- [ ] **Enforce HTTPS.** All traffic should 301 to `https://`.
+- [ ] **Apex redirect.** Redirect `cliffinnadventures.com` → `www.cliffinnadventures.com` (or the reverse, consistently).
+- [ ] **Custom 404.** Configure the host to serve [404.html](404.html) with a real `404` status.
+- [ ] **Form webhook.** Set `WEBHOOK_URL` and `FORMS_WEBHOOK_URL` in [js/config.js](js/config.js) and test end-to-end.
+- [ ] **Waiver endpoint.** Deploy the Apps Script in [apps-script/](apps-script/) per its README and set `FORMS_WEBHOOK_URL`.
+
+---
+
 ## Attribution
 
-- **Fonts:** [Space Grotesk](https://fonts.google.com/specimen/Space+Grotesk), [Archivo](https://fonts.google.com/specimen/Archivo), [Lora](https://fonts.google.com/specimen/Lora) — via Google Fonts.
-- **Stock imagery:** [Unsplash](https://unsplash.com) (free-to-use). Individual attributions live in the `alt` text; swap out before launch.
+- **Fonts:** [Outfit](https://fonts.google.com/specimen/Outfit), [DM Sans](https://fonts.google.com/specimen/DM+Sans), [Lora](https://fonts.google.com/specimen/Lora) — via Google Fonts.
+- **Stock imagery:** Photography is local WebP; replace placeholders with the studio's own imagery before launch.
 - **Animation:** [GSAP 3](https://gsap.com) via [esm.sh](https://esm.sh).

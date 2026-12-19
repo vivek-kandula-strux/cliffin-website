@@ -13,6 +13,18 @@
 
   All three sit inside ONE unified dark gradient closing scene
   (`.closing-scene`) so the color flows seamlessly from CTA → footer.
+
+  Known sanctioned variants (do NOT bulk-sync without a reconciliation plan):
+    - This partial uses the CTA-only band (a single "Plan My Escape →"
+      button + note). It matches index.html, waiver.html,
+      waiver-conditions.html, and 404.html.
+    - 6 pages (about, adventure-workshops, camp-sites, contact,
+      corporate-packages, gallery, school-programs) embed the full
+      multi-field quick-enquiry form inside the CTA band instead. A naive
+      copy of this partial over those pages will DELETE their form.
+    - If you plan to re-sync, decide first which variant should win and
+      update all pages together. The current drift was intentional per the
+      handover audit, Oct 2026.
 -->
 
 <!-- ============================================================
@@ -71,7 +83,7 @@
   </div>
 
   <!-- Safety Credentials -->
-  <div class="footer__safety" aria-label="Safety credentials">
+  <div class="footer__safety" role="region" aria-label="Safety credentials">
     <div class="footer__safety-inner container--wide">
       <div class="footer__safety-item">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 4 5v7c0 4.5 3.5 8.5 8 10 4.5-1.5 8-5.5 8-10V5l-8-3Z"/><path d="M9 12l2 2 4-4"/></svg>
@@ -110,7 +122,7 @@
     <div class="footer__brand">
       <img class="footer__brand-logo" src="assets/Logo/c-a-white-260.webp" srcset="assets/Logo/c-a-white-180.webp 180w, assets/Logo/c-a-white-260.webp 260w, assets/Logo/c-a-white-360.webp 360w" sizes="112px" alt="Cliff-Inn Adventures" width="112" height="112" decoding="async">
       <p class="footer__brand-desc">We craft outdoor experiences for schools and corporates - camps, workshops and team-building that build confidence, leadership and lasting bonds.</p>
-      <div class="footer__socials" aria-label="Follow us on social media">
+      <div class="footer__socials" role="region" aria-label="Follow us on social media">
         <a class="footer__social" href="https://instagram.com/cliffinnadventures" aria-label="Instagram" rel="noopener noreferrer" target="_blank">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.5" cy="6.5" r="0.5" fill="currentColor" stroke="none"/></svg>
         </a>
@@ -121,7 +133,7 @@
     </div>
 
     <nav aria-label="Explore">
-      <h3 class="footer__heading">Explore</h3>
+      <h2 class="footer__heading">Explore</h2>
       <ul class="footer__list" role="list">
         <li><a href="index.html">Home</a></li>
         <li><a href="about.html">About Us</a></li>
@@ -132,18 +144,19 @@
     </nav>
 
     <nav aria-label="Programs">
-      <h3 class="footer__heading">Programs</h3>
+      <h2 class="footer__heading">Programs</h2>
       <ul class="footer__list" role="list">
         <li><a href="school-programs.html">School Programs</a></li>
         <li><a href="adventure-workshops.html">Adventure Workshops</a></li>
         <li><a href="corporate-packages.html">Corporate &amp; Groups</a></li>
         <li><a href="corporate-packages.html">Night Camping</a></li>
+        <li><a href="new-year-camping.html">New Year Camping</a></li>
         <li><a href="school-programs.html">School Boot Camps</a></li>
       </ul>
     </nav>
 
     <address class="footer__contact">
-      <h3 class="footer__heading">Get In Touch</h3>
+      <h2 class="footer__heading">Get In Touch</h2>
       <ul class="footer__list footer__list--contact" role="list">
         <li class="footer__contact-item">
           <span class="footer__contact-key">
@@ -177,9 +190,6 @@
     <div class="footer__bar-inner container--wide">
       <span>© 2020–2026 Cliff-Inn Adventures. All rights reserved.</span>
       <div class="footer__legal">
-        <a href="#">Privacy Policy</a>
-        <a href="#">Cancellation Policy</a>
-        <a href="#">Terms &amp; Conditions</a>
         <a href="waiver.html">Release of Liability</a>
       </div>
     </div>

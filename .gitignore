@@ -18,6 +18,14 @@ dist/
 .env.local
 .gstack/
 
+# AI / editor working directories (local only, not shipped)
+.claude/
+.kilo/
+.playwright-mcp/
+
+# Source PNG masters — referenced WebP derivatives are shipped
+masters/
+
 # Large local-only working folders — not part of the shipped site
 scraped-data/
 archive/

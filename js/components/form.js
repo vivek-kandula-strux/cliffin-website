@@ -12,8 +12,8 @@ const NOT_SURE_VALUE = 'Not sure — help me choose';
 /**
  * Contact / interest form.
  *
- * Any <form> with data-form="contact", data-form="interest" or
- * data-form="modal-interest" is wired up:
+ * Any <form> with data-form="contact", data-form="interest",
+ * data-form="modal-interest" or data-form="new-year-camping" is wired up:
  *   - Client-side required, contact-choice, email and phone validation
  *   - Honeypot field check (bots that fill the hidden field are rejected silently)
  *   - Submits as JSON to config.WEBHOOK_URL (Google Apps Script Web App)
@@ -70,7 +70,8 @@ function setupForm(form, formIndex) {
     setSubmitting(submit, status, true);
 
     try {
-      await Promise.all(webhookTargetsFor(form).map((url) => sendToWebhook(payload, url)));
+      const results = await Promise.allSettled(webhookTargetsFor(form).map((url) => sendToWebhook(payload, url)));
+      if (results.every((r) => r.status === 'rejected')) throw results[0].reason;
       showSuccess(form, success);
       form.reset();
     } catch (error) {
@@ -345,7 +346,7 @@ function validate(form) {
     const field = el.closest('.field');
     // Checkboxes / radios are validated as a group below.
     if (el.type === 'checkbox' || el.type === 'radio') return;
-    if (!el.value.trim()) {
+    if (!el.value.trim() || (el.type === 'number' && !isControlValid(el))) {
       if (field) setFieldInvalid(field, true);
       valid = false;
     }
@@ -460,6 +461,12 @@ function isControlValid(control) {
   if (control.required && !value) return false;
   if (control.type === 'email' && value) return isValidEmail(value);
   if (control.type === 'tel' && value) return isValidPhone(value);
+  if (control.type === 'number' && value) {
+    const num = Number(value);
+    if (!Number.isFinite(num)) return false;
+    if (control.min !== '' && num < Number(control.min)) return false;
+    if (control.max !== '' && num > Number(control.max)) return false;
+  }
   return true;
 }
 
@@ -522,12 +529,13 @@ function showSuccess(form, panel) {
 }
 
 /**
- * Where a form posts. The waiver goes only to the Apps Script (PDF + sheet
- * log); the enquiry forms dual-write to the Pabbly webhook and the Apps
- * Script (sheet log). Empty list = dev mode, handled inside sendToWebhook.
+ * Where a form posts. The waiver (PDF + sheet log) and New Year Camping
+ * registration (dedicated sheet tab) go only to the Apps Script; the enquiry
+ * forms dual-write to the Pabbly webhook and the Apps Script (sheet log).
+ * Empty list = dev mode, handled inside sendToWebhook.
  */
 function webhookTargetsFor(form) {
-  if (form.dataset.form === 'waiver') {
+  if (form.dataset.form === 'waiver' || form.dataset.form === 'new-year-camping') {
     return [config.FORMS_WEBHOOK_URL].filter(Boolean);
   }
   const targets = [config.WEBHOOK_URL, config.FORMS_WEBHOOK_URL].filter(Boolean);

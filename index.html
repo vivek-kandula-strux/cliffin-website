@@ -13,24 +13,19 @@
 <meta property="og:url" content="https://www.cliffinnadventures.com/">
 <meta property="og:image" content="https://www.cliffinnadventures.com/assets/og-image.jpg">
 <meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
+<meta property="og:image:height" content="1800">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://www.cliffinnadventures.com/assets/og-image.jpg">
+<link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" href="assets/favicons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/favicons/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=Lora:ital,wght@1,400;1,500&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/Background/hero-image-2-1920.webp" imagesrcset="assets/Background/hero-image-2-960.webp 960w, assets/Background/hero-image-2-1280.webp 1280w, assets/Background/hero-image-2-1920.webp 1920w, assets/Background/hero-image-2-2560.webp 2560w" imagesizes="(max-width: 767px) 100vw, 58vw" fetchpriority="high">
-<link rel="stylesheet" href="css/variables.css">
-<link rel="stylesheet" href="css/reset.css">
-<link rel="stylesheet" href="css/base.css">
-<link rel="stylesheet" href="css/layout.css">
-<link rel="stylesheet" href="css/components.css">
-<link rel="stylesheet" href="css/animations.css">
-<link rel="stylesheet" href="css/utilities.css">
-<link rel="stylesheet" href="css/modal.css">
-<link rel="stylesheet" href="css/print.css">
+<link rel="stylesheet" href="css/main.css">
+<link rel="stylesheet" href="css/print.css" media="print">
 <script type="module" src="js/main.js"></script>
 <script type="application/ld+json">
 {
@@ -162,7 +157,7 @@
     </div>
     <div class="bento">
       <a class="tile tile--image span-6 row-2 tile--tall" href="school-programs.html" data-animate>
-        <img src="assets/images/cliffinnadventures/school-programs/school-programs-01.webp" alt="Instructor guiding children in orange safety vests through an outdoor adventure activity" loading="lazy" width="1920" height="1440">
+        <img src="assets/images/cliffinnadventures/school-programs/school-programs-01.webp" alt="Instructor guiding children in orange safety vests through an outdoor adventure activity" loading="lazy" width="1920" height="1440" decoding="async">
         <span class="chip chip--ember tile__badge">Schools</span>
         <div class="tile__body">
           <h3 class="tile__title">School Boot Camps</h3>
@@ -171,7 +166,7 @@
         </div>
       </a>
       <a class="tile tile--image span-6 tile--short" href="corporate-packages.html" data-animate>
-        <img src="assets/images/cliffinnadventures/corporate/corporate-outing-01.webp" alt="Corporate team around a campfire during an outdoor team-building event" loading="lazy" width="1344" height="756">
+        <img src="assets/images/cliffinnadventures/corporate/corporate-outing-01.webp" alt="Corporate team around a campfire during an outdoor team-building event" loading="lazy" width="1344" height="756" decoding="async">
         <div class="tile__body">
           <span class="tile__eyebrow">Corporates</span>
           <h3 class="tile__title tile__title--lg">Corporate Outings</h3>
@@ -180,7 +175,7 @@
         </div>
       </a>
       <a class="tile tile--image span-6 tile--short" href="camp-sites.html" data-animate>
-        <img src="assets/images/cliffinnadventures/night-camping/glamorous-tent.webp" alt="Tents pitched under a starry sky" loading="lazy" width="1920" height="1280">
+        <img src="assets/images/cliffinnadventures/night-camping/glamorous-tent.webp" alt="Tents pitched under a starry sky" loading="lazy" width="1920" height="1280" decoding="async">
         <div class="tile__body">
           <span class="tile__eyebrow">Camping</span>
           <h3 class="tile__title tile__title--lg">Our Campsites</h3>
@@ -222,6 +217,29 @@
     </div>
     <div class="carousel" data-carousel role="region" aria-roledescription="carousel" aria-label="Upcoming expeditions">
       <ul class="carousel__track" data-carousel-track role="list">
+
+        <li class="carousel__slide">
+        <article class="card card--expedition" data-animate>
+        <div class="card__media">
+          <img src="assets/images/cliffinnadventures/hero/campfire-group-wide.webp" alt="Group celebrating around a campfire under the night sky at Under The Moon" loading="lazy" decoding="async" width="1920" height="1080">
+        </div>
+        <div class="card__body">
+          <div class="expedition-card__facts" aria-label="Trip details">
+            <time datetime="2026-12-31">31 Dec · 7:30 PM</time>
+            <span>Under The Moon</span>
+          </div>
+          <h3 class="card__title card__title--lg">31st Night Camping – Under The Moon</h3>
+          <p class="card__desc">An adventure night under the stars — hiking, kayaking, night walk, music, midnight cake cutting, biryani dinner and breakfast.</p>
+          <div class="card__footer">
+            <div>
+              <div class="card__price-label">From</div>
+              <div class="card__price">₹3,000</div>
+            </div>
+            <a class="btn btn--dark btn--sm" href="new-year-camping.html">Know More →</a>
+          </div>
+        </div>
+        </article>
+        </li>
 
         <li class="carousel__slide">
         <article class="card card--expedition" data-animate>
@@ -509,7 +527,7 @@
         <span class="visually-hidden">Rated 5 out of 5 stars</span>
         <p class="quote__text">“The bonfire and adventure games brought our team closer than ever. Perfectly organized from start to finish.”</p>
         <div class="quote__attrib">
-          <div class="avatar"><img src="assets/images/cliffinnadventures/testimonials/testimonial-rohit-sharma.webp" alt="Portrait of Rohit Sharma" loading="lazy" width="88" height="88"></div>
+          <div class="avatar"><img src="assets/images/cliffinnadventures/testimonials/testimonial-rohit-sharma.webp" alt="Portrait of Rohit Sharma" loading="lazy" width="88" height="88" decoding="async"></div>
           <div>
             <div class="quote__name">Rohit Sharma</div>
             <div class="quote__role">Corporate Manager</div>
@@ -522,7 +540,7 @@
         <span class="visually-hidden">Rated 5 out of 5 stars</span>
         <p class="quote__text">“A fantastic escape from city life - scenic trails, culture and a well-planned itinerary. Highly recommend!”</p>
         <div class="quote__attrib">
-          <div class="avatar"><img src="assets/images/cliffinnadventures/testimonials/testimonial-priya-mehta.webp" alt="Portrait of Priya Mehta" loading="lazy" width="88" height="88"></div>
+          <div class="avatar"><img src="assets/images/cliffinnadventures/testimonials/testimonial-priya-mehta.webp" alt="Portrait of Priya Mehta" loading="lazy" width="88" height="88" decoding="async"></div>
           <div>
             <div class="quote__name">Priya Mehta</div>
             <div class="quote__role">Travel Enthusiast</div>
@@ -556,7 +574,7 @@
     </div>
 
     <!-- Infinite marquee — two identical sets; -50% translateX loops seamlessly -->
-    <div class="tmq" aria-label="Scrolling customer testimonials">
+    <div class="tmq" role="region" aria-label="Scrolling customer testimonials">
       <div class="tmq__track">
 
         <!-- Set 1 (visible to AT) -->
@@ -703,7 +721,7 @@
     </div>
   </section>
   <!-- Elfsight Instagram Feed -->
-  <section class="section section--mist section--large-bottom">
+  <section class="section section--mist section--large-bottom" aria-label="Instagram feed">
     <div class="container--wide">
       <script src="https://elfsightcdn.com/platform.js" async></script>
       <div class="elfsight-app-a4c92e09-c0ec-40be-839b-3b72cfe7d771" data-elfsight-app-lazy></div>
@@ -770,7 +788,7 @@
   </div>
 
   <!-- Safety Credentials -->
-  <div class="footer__safety" aria-label="Safety credentials">
+  <div class="footer__safety" role="region" aria-label="Safety credentials">
     <div class="footer__safety-inner container--wide">
       <div class="footer__safety-item">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 4 5v7c0 4.5 3.5 8.5 8 10 4.5-1.5 8-5.5 8-10V5l-8-3Z"/><path d="M9 12l2 2 4-4"/></svg>
@@ -809,7 +827,7 @@
     <div class="footer__brand">
       <img class="footer__brand-logo" src="assets/Logo/c-a-white-260.webp" srcset="assets/Logo/c-a-white-180.webp 180w, assets/Logo/c-a-white-260.webp 260w, assets/Logo/c-a-white-360.webp 360w" sizes="112px" alt="Cliff-Inn Adventures" width="112" height="112" decoding="async">
       <p class="footer__brand-desc">We craft outdoor experiences for schools and corporates - camps, workshops and team-building that build confidence, leadership and lasting bonds.</p>
-      <div class="footer__socials" aria-label="Follow us on social media">
+      <div class="footer__socials" role="region" aria-label="Follow us on social media">
         <a class="footer__social" href="https://instagram.com/cliffinnadventures" aria-label="Instagram" rel="noopener noreferrer" target="_blank">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.5" cy="6.5" r="0.5" fill="currentColor" stroke="none"/></svg>
         </a>
@@ -820,7 +838,7 @@
     </div>
 
     <nav aria-label="Explore">
-      <h3 class="footer__heading">Explore</h3>
+      <h2 class="footer__heading">Explore</h2>
       <ul class="footer__list" role="list">
         <li><a href="index.html">Home</a></li>
         <li><a href="about.html">About Us</a></li>
@@ -831,18 +849,19 @@
     </nav>
 
     <nav aria-label="Programs">
-      <h3 class="footer__heading">Programs</h3>
+      <h2 class="footer__heading">Programs</h2>
       <ul class="footer__list" role="list">
         <li><a href="school-programs.html">School Programs</a></li>
         <li><a href="adventure-workshops.html">Adventure Workshops</a></li>
         <li><a href="corporate-packages.html">Corporate &amp; Groups</a></li>
         <li><a href="corporate-packages.html">Night Camping</a></li>
+        <li><a href="new-year-camping.html">New Year Camping</a></li>
         <li><a href="school-programs.html">School Boot Camps</a></li>
       </ul>
     </nav>
 
     <address class="footer__contact">
-      <h3 class="footer__heading">Get In Touch</h3>
+      <h2 class="footer__heading">Get In Touch</h2>
       <ul class="footer__list footer__list--contact" role="list">
         <li class="footer__contact-item">
           <span class="footer__contact-key">
@@ -876,9 +895,6 @@
     <div class="footer__bar-inner container--wide">
       <span>© 2020–2026 Cliff-Inn Adventures. All rights reserved.</span>
       <div class="footer__legal">
-        <a href="#">Privacy Policy</a>
-        <a href="#">Cancellation Policy</a>
-        <a href="#">Terms &amp; Conditions</a>
         <a href="waiver.html">Release of Liability</a>
       </div>
     </div>
@@ -904,7 +920,7 @@
     <!-- LEFT: trip visual + details -->
     <div class="modal__visual">
       <div class="modal__img-wrap">
-        <img id="modal-img" src="" alt="" class="modal__img" width="900" height="600">
+        <img id="modal-img" src="" alt="" class="modal__img" width="900" height="600" decoding="async">
         <div class="modal__img-scrim" aria-hidden="true"></div>
         <div class="modal__img-chips">
           <span id="modal-date" class="chip chip--glass"></span>

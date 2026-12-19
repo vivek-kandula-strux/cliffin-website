@@ -6,6 +6,16 @@
 
   Set aria-current="page" on the active link only.
   The brand link carries data-key="home" so JS marks it current on the home page.
+
+  Known sanctioned variants (do NOT bulk-sync without a reconciliation plan):
+    - This partial matches index.html.
+    - The 9 inner pages (about, adventure-workshops, camp-sites, contact,
+      corporate-packages, gallery, school-programs, waiver,
+      waiver-conditions) ship WITHOUT the header__enquire CTA and WITHOUT
+      the dark/light logo pair - they use a single black logo instead.
+    - If you re-sync, confirm whether the inner pages should gain the
+      enquire CTA + dark/light logo pair (the current drift was intentional
+      per the handover audit, Oct 2026).
 -->
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="header" id="site-header" data-menu-open="false" data-scrolled="false">
